@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for Codex package changes in the T3 home directory
+
+[Path]
+PathChanged=%h/t3pod/home/.codex/packages/standalone
+
+[Install]
+WantedBy=default.target
