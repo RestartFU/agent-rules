@@ -20,3 +20,7 @@ Never search all of `~/.claude/projects` or `~/.codex/sessions` for transcript c
 The optional T3 guard rejects common recursive searches at archive roots and bulk commands spanning more than four Claude project directories or Codex dates combined. A guard refusal prints “T3 skipped a broad transcript search” and exits with status 2. Narrow the target and retry. Ordinary source searches and reading a named memory file can proceed normally.
 
 Loading this skill only supplies guidance. Run `scripts/install-guard.sh` only when asked to install or update enforcement. It installs the T3 wrappers and connects standalone Codex's bundled ripgrep. The optional systemd files in `assets/` are specific to a host with a T3 home mounted at `~/t3pod/home`.
+
+## Control context and command output
+
+Read [Control context growth](references/context-and-output.md) when reducing token use or designing scheduled checks. Keep verbose logs on disk and give agents the exact result and relevant excerpt.

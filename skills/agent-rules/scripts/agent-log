@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -eq 0 ]; then
+    printf 'Usage: agent-log command [argument ...]\n' >&2
+    exit 2
+fi
+umask 077
+log_dir="${XDG_STATE_HOME:-$HOME/.local/state}/agent-logs"
+mkdir -p "$log_dir"
+output=$(mktemp "$log_dir/command.XXXXXXXX.log")
+status=0
+"$@" >"$output" 2>&1 || status=$?
+printf 'Exit %s · Log %s\n' "$status" "$output"
+if [ "$status" -ne 0 ]; then
+    tail -n 60 -- "$output" | cut -c 1-300 | tail -c 6000
+fi
+exit "$status"

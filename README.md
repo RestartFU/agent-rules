@@ -16,6 +16,15 @@ The installer links the skill into `~/.codex/skills` and `~/.claude/skills`. It 
 
 Try “Use agent-rules to recover the review for this worktree. Find the last reviewed commit and tell me what remains.”
 
+## Keep command logs out of agent context
+
+The skill also covers [context and output practices](skills/agent-rules/references/context-and-output.md). Install the optional log helper in a directory on your PATH.
+
+```sh
+install -d ~/.local/bin
+ln -s "$(pwd)/skills/agent-rules/scripts/agent-log" ~/.local/bin/agent-log
+```
+
 ## Optional T3 search guard
 
 The skill works on its own. To add command checks inside a Linux T3 environment, run the following in the T3 user's checkout.
