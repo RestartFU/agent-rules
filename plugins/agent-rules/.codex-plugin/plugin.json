@@ -1,6 +1,6 @@
 {
   "name": "agent-rules",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Recover interrupted work, manage context and logs, and reduce unnecessary work in coding agent sessions.",
   "license": "MIT",
   "repository": "https://github.com/RestartFU/agent-rules",

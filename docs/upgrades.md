@@ -6,6 +6,10 @@ Update the existing checkout in place to preserve the original skill and log hel
 
 For a marketplace install, remove this checkout's standalone skill links with `./install.sh --uninstall` so each skill appears once. This also removes the original `agent-rules` link when it points to this checkout. It preserves links owned by other checkouts and regular files.
 
+## OpenCode updates and removal
+
+Update the checkout in place to refresh the linked skills. Run `./install.sh --opencode --uninstall` from the same checkout with the same configuration directory to remove its OpenCode links. OpenCode may still discover the skills through a standalone Claude Code install in `~/.claude/skills`.
+
 ## Marketplace updates and removal
 
 In Claude Code, run `claude plugin marketplace update restartfu`, then `claude plugin update agent-rules@restartfu`. To remove the plugin, run `claude plugin uninstall agent-rules@restartfu`.

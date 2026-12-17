@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Add standalone OpenCode installation and removal for the six shared skills.
+- Document OpenCode session recovery, compaction, and handoffs.
+
 ## 0.1.0
 
 - Package six operating skills for Claude Code and Codex marketplaces and standalone installs.
