@@ -1,0 +1,3 @@
+interface:
+  display_name: "Resource Awareness"
+  short_description: "Reduce avoidable disk, memory, and CPU use"

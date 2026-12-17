@@ -1,0 +1,33 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/validate.py
+      - name: Install archive guard test dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ripgrep
+      - run: sh tests/check.sh
+      - run: python3 evals/replay.py --check
+      - name: Verify the optional systemd watcher
+        run: |
+          units=$(mktemp -d)
+          trap 'rm -rf "$units"' EXIT
+          watcher=$(systemd-escape --path --template=t3-archive-guard@.path "/mnt/T3 home")
+          cp integrations/t3/archive-guard/t3-archive-guard@.path "$units/$watcher"
+          cp integrations/t3/archive-guard/t3-archive-guard@.service "$units/${watcher%.path}.service"
+          systemd-analyze verify "$units/$watcher" "$units/${watcher%.path}.service"

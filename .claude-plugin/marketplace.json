@@ -1,0 +1,14 @@
+{
+  "name": "restartfu",
+  "owner": {
+    "name": "RestartFU"
+  },
+  "plugins": [
+    {
+      "name": "agent-rules",
+      "source": "./plugins/agent-rules",
+      "description": "Recover interrupted work, manage context and logs, and reduce unnecessary work in coding agent sessions."
+    }
+  ],
+  "description": "Operating skills for coding agents"
+}

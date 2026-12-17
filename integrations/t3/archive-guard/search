@@ -1,0 +1,14 @@
+#!/bin/sh
+tool=${0##*/}
+real="/usr/bin/$tool"
+case "$0" in
+    */codex-path/rg) real="$0.vendor" ;;
+esac
+if [ -n "${T3CODE_THREAD_ID-}" ]; then
+    case "$PWD $*" in
+        *".claude"*|*".codex"*|"$HOME "*|*" $HOME"|*" $HOME "*|*" $HOME/"|*" $HOME/ "*)
+            exec /usr/bin/python3 -IS "$HOME/.local/share/t3-archive-guard/search.py" "$real" "$@"
+            ;;
+    esac
+fi
+exec "$real" "$@"

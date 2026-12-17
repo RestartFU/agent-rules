@@ -1,9 +1,0 @@
-[Unit]
-Description=Guard T3 transcript searches with the active Codex ripgrep
-
-[Service]
-Type=oneshot
-ExecStart=/usr/bin/python3 -IS %h/.local/share/t3-archive-guard/install-rg.py %h/t3pod/home
-
-[Install]
-WantedBy=default.target

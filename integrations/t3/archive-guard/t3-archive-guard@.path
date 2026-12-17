@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for Codex package changes in %f
+
+[Path]
+PathChanged=%f/.codex/packages/standalone
+
+[Install]
+WantedBy=default.target

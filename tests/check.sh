@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-source_dir="$repo/skills/agent-rules/scripts"
+source_dir="$repo/integrations/t3/archive-guard"
 fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
 unset CODEX_HOME CLAUDE_CONFIG_DIR
@@ -16,12 +16,24 @@ if sh "$source_dir/install-guard.sh" 2>/dev/null; then exit 1; fi
 test "$(cat "$bin/rg")" = keep
 test ! -e "$bin/grep"
 rm "$bin/rg"
+mkdir -p "$HOME/.codex/skills" "$HOME/.claude/skills"
+ln -s "$repo/skills/agent-rules" "$HOME/.codex/skills/agent-rules"
+ln -s "$repo/skills/agent-rules" "$HOME/.claude/skills/agent-rules"
+ln -s "$repo/skills/agent-rules/scripts/agent-log" "$bin/agent-log"
+printf 'keep\n' > "$HOME/.claude/skills/task-handoff"
+if sh "$repo/install.sh" 2>/dev/null; then exit 1; fi
+test ! -e "$HOME/.codex/skills/task-handoff"
+test "$(cat "$HOME/.claude/skills/task-handoff")" = keep
+rm "$HOME/.claude/skills/task-handoff"
 for attempt in 1 2; do
     sh "$repo/install.sh"
     sh "$source_dir/install-guard.sh"
 done
 for target in .claude .codex; do
     test "$HOME/$target/skills/agent-rules/SKILL.md" -ef "$repo/skills/agent-rules/SKILL.md"
+    for skill in "$repo"/plugins/agent-rules/skills/*; do
+        test "$HOME/$target/skills/${skill##*/}/SKILL.md" -ef "$skill/SKILL.md"
+    done
 done
 export PATH="$bin:$PATH"
 for name in a b c d e f; do
@@ -100,3 +112,57 @@ for release in first updated; do
     env -u T3CODE_THREAD_ID rg -q needle "$c"
 done
 echo "Archive guards, ordinary searches, non-T3 commands and Codex upgrades passed"
+
+PATH="$bin:$PATH"
+backup="$packages/releases/updated/codex-path/rg.vendor"
+mv "$backup" "$fixture/saved-rg"
+if sh "$source_dir/install-guard.sh" --uninstall 2>/dev/null; then exit 1; fi
+test -L "$packages/releases/first/codex-path/rg"
+test -L "$bin/rg"
+mv "$fixture/saved-rg" "$backup"
+mkdir -p "$packages/releases/foreign/codex-path"
+ln -s /usr/bin/rg "$packages/releases/foreign/codex-path/rg"
+sh "$source_dir/install-guard.sh" --uninstall
+test -L "$packages/releases/foreign/codex-path/rg"
+sh "$source_dir/install-guard.sh" --uninstall
+test ! -L "$bin/rg"
+test ! -L "$bin/grep"
+for release in first updated; do
+    bundled="$packages/releases/$release/codex-path"
+    test ! -L "$bundled/rg"
+    test ! -e "$bundled/rg.vendor"
+    cmp "$bundled/rg" /usr/bin/rg
+done
+sh "$repo/install.sh" --uninstall
+for target in .claude .codex; do
+    test -z "$(ls -A "$HOME/$target/skills")"
+done
+
+status=0
+XDG_STATE_HOME="$HOME/state" agent-log sh -c 'echo diagnostic; exit 7' > "$HOME/report" || status=$?
+test "$status" = 7
+grep -qx diagnostic "$HOME/report"
+log=$(sed -n 's/^Exit 7 · Log //p' "$HOME/report")
+test "$(cat "$log")" = diagnostic
+test "$(stat -c %a "$log")" = 600
+
+rules="$repo/scripts/agents_block.py"
+printf '%s\r\n' '# Project rules' > "$HOME/AGENTS.md"
+ln -s "$HOME/AGENTS.md" "$HOME/CLAUDE.md"
+python3 "$rules" sync "$HOME/CLAUDE.md"
+printf '%s\r\n' 'Keep this project rule.' >> "$HOME/AGENTS.md"
+cp "$HOME/AGENTS.md" "$HOME/expected"
+python3 "$rules" sync "$HOME/AGENTS.md"
+cmp "$HOME/expected" "$HOME/AGENTS.md"
+python3 "$rules" check "$HOME/CLAUDE.md"
+test -L "$HOME/CLAUDE.md"
+sed -i 's/Scope transcript/Scan transcript/' "$HOME/AGENTS.md"
+if python3 "$rules" check "$HOME/AGENTS.md"; then exit 1; fi
+python3 "$rules" sync "$HOME/AGENTS.md"
+cmp "$HOME/expected" "$HOME/AGENTS.md"
+printf '%s\n' '<!-- agent-rules:start -->' >> "$HOME/AGENTS.md"
+cp "$HOME/AGENTS.md" "$HOME/expected"
+if python3 "$rules" sync "$HOME/AGENTS.md"; then exit 1; fi
+cmp "$HOME/expected" "$HOME/AGENTS.md"
+
+echo "Install, removal, logging, shared rules and archive guards passed"
