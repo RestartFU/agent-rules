@@ -70,6 +70,8 @@ python3 scripts/agents_block.py sync /path/to/your/repo/AGENTS.md
 python3 scripts/agents_block.py check /path/to/your/repo/AGENTS.md
 ```
 
+To refresh those copies on a schedule, use the [block sync action](docs/block-sync.md).
+
 On Linux hosts running T3, the [archive guard](integrations/t3/README.md) intercepts common broad transcript searches. Its instructions cover install, updates, and restoring bundled Codex binaries.
 
 ## Verify and contribute

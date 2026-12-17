@@ -1,0 +1,98 @@
+name: Agent Rules block sync
+description: Fetch the current Agent Rules block, validate local copies, and publish updates through a squash-merge pull request.
+
+inputs:
+  files:
+    description: Space-separated paths to tracked Markdown files that already contain the block.
+    default: AGENTS.md
+  check:
+    description: A trusted shell command to validate the synced checkout before publishing.
+    default: ""
+  source-token:
+    description: Contents read token for RestartFU/agent-rules when the caller token cannot read it.
+    default: ""
+  token:
+    description: Token for pushing, creating the pull request, and squash-merging it in the caller repository.
+    default: ""
+  merge:
+    description: Set to false to open the pull request for manual merge.
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - id: source
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.source-token || github.token }}
+      run: |
+        repo=RestartFU/agent-rules
+        sha=$(gh api "repos/$repo/commits/main" --jq .sha)
+        [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+        file=$(mktemp "$RUNNER_TEMP/agent-rules.XXXXXXXX")
+        gh api "repos/$repo/contents/docs/shared-rules.md?ref=$sha" \
+          -H 'Accept: application/vnd.github.raw+json' > "$file"
+        printf 'sha=%s\nfile=%s\n' "$sha" "$file" >> "$GITHUB_OUTPUT"
+
+    - id: prepare
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        FILES: ${{ inputs.files }}
+        CHECK: ${{ inputs.check }}
+        MERGE: ${{ inputs.merge }}
+        SOURCE: ${{ steps.source.outputs.file }}
+        SCRIPT: ${{ github.action_path }}/../../../scripts/prepare_block_sync.py
+        BASE_SHA: ${{ github.sha }}
+        REF_TYPE: ${{ github.ref_type }}
+      run: |
+        if [[ "$REF_TYPE" != branch || "$(git rev-parse HEAD)" != "$BASE_SHA" ]]; then
+          echo "Check out the workflow's branch at its triggering commit."
+          exit 1
+        fi
+        [[ "$MERGE" == true || "$MERGE" == false ]]
+        [[ "$FILES" != *$'\n'* && "$FILES" != *$'\r'* ]]
+        read -ra files <<< "$FILES"
+        python3 -Es "$SCRIPT" prepare "$SOURCE" "${files[@]}"
+        if git diff --quiet; then
+          echo "Rules blocks are current."
+          exit 0
+        fi
+        if [[ -n "$CHECK" ]]; then bash -e -o pipefail -c "$CHECK"; fi
+        python3 -Es "$SCRIPT" verify "$SOURCE" "${files[@]}"
+        echo 'changed=true' >> "$GITHUB_OUTPUT"
+
+    - if: steps.prepare.outputs.changed == 'true'
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        BASE: ${{ github.ref_name }}
+        FILES: ${{ inputs.files }}
+        GH_TOKEN: ${{ inputs.token || github.token }}
+        MERGE: ${{ inputs.merge }}
+        SOURCE_SHA: ${{ steps.source.outputs.sha }}
+      run: |
+        open=$(gh pr list --repo "$GITHUB_REPOSITORY" --base "$BASE" --state open \
+          --json headRefName,isCrossRepository,url \
+          --jq '.[] | select((.isCrossRepository | not) and (.headRefName | startswith("agent-rules-sync/"))) | .url')
+        if [[ -n "$open" ]]; then
+          printf 'An Agent Rules sync pull request is already open:\n%s\n' "$open"
+          exit 0
+        fi
+        read -ra files <<< "$FILES"
+        branch="agent-rules-sync/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+        title="Sync Agent Rules from ${SOURCE_SHA:0:12}"
+        git -c user.name="github-actions[bot]" \
+          -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+          --literal-pathspecs commit -m "$title" -- "${files[@]}"
+        git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+          push "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$branch"
+        body=$(mktemp "$RUNNER_TEMP/agent-rules-pr.XXXXXXXX")
+        printf 'Syncs the shared rules from [Agent Rules](https://github.com/RestartFU/agent-rules/blob/%s/docs/shared-rules.md).\n\n[Workflow run](%s/%s/actions/runs/%s).\n' \
+          "$SOURCE_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$body"
+        url=$(gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$branch" \
+          --title "$title" --body-file "$body")
+        echo "$url"
+        if [[ "$MERGE" == true ]]; then
+          gh pr merge "$url" --squash --auto --delete-branch --match-head-commit "$(git rev-parse HEAD)"
+        fi
