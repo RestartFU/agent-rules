@@ -20,8 +20,7 @@ mkdir -p "$HOME/.codex/skills" "$HOME/.claude/skills"
 ln -s "$repo/skills/agent-rules" "$HOME/.codex/skills/agent-rules"
 ln -s "$repo/skills/agent-rules" "$HOME/.claude/skills/agent-rules"
 ln -s "$repo/skills/agent-rules/scripts/agent-log" "$bin/agent-log"
-printf 'keep
-' > "$HOME/.claude/skills/task-handoff"
+printf 'keep\n' > "$HOME/.claude/skills/task-handoff"
 if sh "$repo/install.sh" 2>/dev/null; then exit 1; fi
 test ! -e "$HOME/.codex/skills/task-handoff"
 test "$(cat "$HOME/.claude/skills/task-handoff")" = keep
