@@ -43,3 +43,9 @@ The action requests a squash merge by default and follows the consuming reposito
 - While Agent Rules is private, [allow eligible private repositories to use its actions](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#allowing-access-to-components-in-a-private-repository). Give `AGENT_RULES_READ_TOKEN` Contents read access to Agent Rules when the caller's token cannot read it. Omit `source-token` for public access or for calls from Agent Rules itself.
 - Set `AGENT_RULES_SYNC_TOKEN` to a GitHub App installation token or fine-grained personal access token with Contents and Pull requests write permissions in the consuming repository. If using a GitHub App, pass the output of its token creation step in place of the secret. This lets the resulting pull request trigger CI without manual workflow approval. [GitHub workflow trigger behavior](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
 - With no `token` input, the action uses the workflow's `GITHUB_TOKEN`. The consuming repository must allow GitHub Actions to create pull requests. GitHub may require a user to approve the pull request workflow runs before they start.
+
+## Agent Rules' own workflow
+
+[Sync repository rules](../.github/workflows/sync-rules.yml) runs Mondays at 08:19 UTC and can also run manually on the default branch. It refreshes both blocks in [AGENTS.md](../AGENTS.md). The first step uses this repository's action for the operating rules. A fresh checkout then runs the pinned Agent Workflows action for the delivery rules.
+
+The workflow uses the repository's GitHub token. Under **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests** so both actions can open sync PRs.
