@@ -15,11 +15,16 @@ done
 install_into() {
     operation=$1
     directory=$2
-    for source in "$root"/plugins/agent-rules/skills/* "$root/skills/agent-rules"; do
+    set -- "$root"/plugins/agent-rules/skills/*
+    if [ "$hosts" = default ] && [ "$operation" = uninstall ]; then
+        set -- "$@" "$root/skills/agent-rules"
+    fi
+    for source do
         destination="$directory/${source##*/}"
         if [ "$operation" = check ]; then
-            if [ "$source" = "$root/skills/agent-rules" ]; then
-                continue
+            if [ "$hosts" = opencode ] && [ -f "$destination.md" ]; then
+                printf 'Existing skill at %s.md. Left it unchanged.\n' "$destination" >&2
+                exit 1
             fi
             if [ -e "$destination" ] || [ -L "$destination" ]; then
                 if [ ! -L "$destination" ] || [ "$(readlink "$destination")" != "$source" ]; then
@@ -32,7 +37,7 @@ install_into() {
                 rm -- "$destination"
                 printf 'Removed %s\n' "$destination"
             fi
-        elif [ "$source" != "$root/skills/agent-rules" ] && [ ! -L "$destination" ]; then
+        elif [ ! -L "$destination" ]; then
             ln -s "$source" "$destination"
             printf 'Skill linked at %s\n' "$destination"
         fi

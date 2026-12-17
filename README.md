@@ -44,7 +44,11 @@ From a permanent checkout on Linux or macOS, run the installer with the OpenCode
 ./install.sh --opencode
 ```
 
-The installer links the six skills into `~/.config/opencode/skills` by default. It uses `$OPENCODE_CONFIG_DIR/skills` when set, or `$XDG_CONFIG_HOME/opencode/skills` if only the XDG override is set. Open a new OpenCode session and try “@session-recovery Find the last reviewed commit for this worktree.” If the skill does not appear, check the config path with `opencode debug paths` and check skill permissions. See the [OpenCode skills documentation](https://opencode.ai/docs/skills/).
+The installer links the six skills into `~/.config/opencode/skills` by default. It uses `$OPENCODE_CONFIG_DIR/skills` when set, or `$XDG_CONFIG_HOME/opencode/skills` if only the XDG override is set. Export the override before running both the installer and OpenCode.
+
+OpenCode V2 reuses its background server across sessions. If you changed config directories while it was running, run `opencode service restart` from the shell with the new settings when it’s safe to interrupt the service. For a separate server selected with `--server`, install the skills on that host and start the server with the same settings.
+
+Open a new session and try “@session-recovery Find the last reviewed commit for this worktree.” If the skill does not appear, check your shell’s config path with `opencode debug paths` and check skill permissions. See the [OpenCode skills documentation](https://opencode.ai/docs/skills/).
 
 OpenCode also discovers skills linked into `~/.claude/skills` by the standalone installer. If those skills are already available, you can use them directly. See [upgrades and removal](docs/upgrades.md) to remove the native OpenCode links.
 

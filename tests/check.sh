@@ -40,6 +40,11 @@ sh "$repo/install.sh" --opencode
 test "$HOME/.config/opencode/skills/session-recovery/SKILL.md" -ef "$repo/plugins/agent-rules/skills/session-recovery/SKILL.md"
 sh "$repo/install.sh" --opencode --uninstall
 test -z "$(ls -A "$HOME/.config/opencode/skills")"
+legacy="$HOME/.config/opencode/skills/agent-rules"
+ln -s "$repo/skills/agent-rules" "$legacy"
+sh "$repo/install.sh" --opencode
+sh "$repo/install.sh" --uninstall --opencode
+test "$(readlink "$legacy")" = "$repo/skills/agent-rules"
 
 export XDG_CONFIG_HOME="$fixture/xdg config"
 sh "$repo/install.sh" --opencode
@@ -52,6 +57,12 @@ if sh "$repo/install.sh" --opencode 2>/dev/null; then exit 1; fi
 test ! -e "$opencode_skills/command-output"
 test "$(cat "$opencode_skills/task-handoff")" = keep
 rm "$opencode_skills/task-handoff"
+printf '%s\n' --- 'name: task-handoff' 'description: Personal handoff' --- 'keep' > "$opencode_skills/task-handoff.md"
+if sh "$repo/install.sh" --opencode 2>/dev/null; then exit 1; fi
+test ! -e "$opencode_skills/command-output"
+test ! -e "$opencode_skills/task-handoff"
+grep -qx keep "$opencode_skills/task-handoff.md"
+rm "$opencode_skills/task-handoff.md"
 for attempt in 1 2; do
     sh "$repo/install.sh" --opencode
 done
@@ -68,6 +79,9 @@ test -L "$HOME/.codex/skills/session-recovery"
 test -L "$HOME/.claude/skills/session-recovery"
 test -L "$XDG_CONFIG_HOME/opencode/skills/session-recovery"
 unset OPENCODE_CONFIG_DIR XDG_CONFIG_HOME
+grep -Fq 'opencode service restart' "$repo/README.md"
+grep -Fq 'opencode --server <url> --session <id>' "$repo/plugins/agent-rules/skills/session-recovery/SKILL.md"
+grep -Fq -- '--server' "$repo/plugins/agent-rules/skills/task-handoff/SKILL.md"
 export PATH="$bin:$PATH"
 for name in a b c d e f; do
     mkdir -p "$c/$name/memory"
