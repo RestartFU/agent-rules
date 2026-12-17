@@ -44,8 +44,15 @@ The action requests a squash merge by default and follows the consuming reposito
 - Set `AGENT_RULES_SYNC_TOKEN` to a GitHub App installation token or fine-grained personal access token with Contents and Pull requests write permissions in the consuming repository. If using a GitHub App, pass the output of its token creation step in place of the secret. This lets the resulting pull request trigger CI without manual workflow approval. [GitHub workflow trigger behavior](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
 - With no `token` input, the action uses the workflow's `GITHUB_TOKEN`. The consuming repository must allow GitHub Actions to create pull requests. GitHub may require a user to approve the pull request workflow runs before they start.
 
-## Agent Rules' own workflow
+## Agent Rules' own workflows
 
-[Sync repository rules](../.github/workflows/sync-rules.yml) runs Mondays at 08:19 UTC and can also run manually on the default branch. It refreshes both blocks in [AGENTS.md](../AGENTS.md). The first step uses this repository's action for the operating rules. A fresh checkout then runs the pinned Agent Workflows action for the delivery rules.
+Two workflows refresh the blocks in [AGENTS.md](../AGENTS.md).
 
-The workflow uses the repository's GitHub token. Under **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests** so both actions can open sync PRs.
+| Workflow | Source | Schedule |
+| --- | --- | --- |
+| [Sync Agent Rules block](../.github/workflows/sync-agent-rules.yml) | Shared operating rules from this repository | Mondays at 08:19 UTC |
+| [Sync Agent Workflows block](../.github/workflows/sync-agent-workflows.yml) | Upstream delivery rules via the pinned Agent Workflows action | Mondays at 08:49 UTC |
+
+Run either workflow manually from the default branch. GitHub runs them one at a time because they both update the same file.
+
+Both workflows use the repository's GitHub token. Under **Settings → Actions → General → Workflow permissions**, enable **Allow GitHub Actions to create and approve pull requests** so both actions can open sync PRs.
