@@ -1,6 +1,6 @@
 # Agent Rules
 
-Six skills for Claude Code and Codex that help coding agents recover interrupted work, manage context and logs, and avoid repeated work. Install them as one plugin or link the skills from a checkout.
+Six skills for Claude Code, Codex, and OpenCode that help coding agents recover interrupted work, manage context and logs, and avoid repeated work. Install them through the Claude Code or Codex marketplace, or link the skills from a checkout.
 
 The plugin contains only guidance. The log helper and T3 archive guard have separate, opt-in installs.
 
@@ -36,6 +36,22 @@ cd agent-rules
 
 The installer links the six skills into the default Claude Code and Codex skill directories, honoring `CLAUDE_CONFIG_DIR` and `CODEX_HOME` when set. Run `./install.sh --uninstall` to remove links owned by this checkout. See [upgrades and removal](docs/upgrades.md) for the previous single-skill install and marketplace removal.
 
+### OpenCode
+
+From a permanent checkout on Linux or macOS, run the installer with the OpenCode option.
+
+```sh
+./install.sh --opencode
+```
+
+The installer links the six skills into `~/.config/opencode/skills` by default. It uses `$OPENCODE_CONFIG_DIR/skills` when set, or `$XDG_CONFIG_HOME/opencode/skills` if only the XDG override is set. Export the override before running both the installer and OpenCode.
+
+OpenCode V2 reuses its background server across sessions. If you changed config directories while it was running, run `opencode service restart` from the shell with the new settings when it’s safe to interrupt the service. For a separate server selected with `--server`, install the skills on that host and start the server with the same settings.
+
+Open a new session and try “@session-recovery Find the last reviewed commit for this worktree.” If the skill does not appear, check your shell’s config path with `opencode debug paths` and check skill permissions. See the [OpenCode skills documentation](https://opencode.ai/docs/skills/).
+
+OpenCode also discovers skills linked into `~/.claude/skills` by the standalone installer. If those skills are already available, you can use them directly. See [upgrades and removal](docs/upgrades.md) to remove the native OpenCode links.
+
 ## Skills
 
 | Skill | Use it to |
@@ -63,7 +79,7 @@ Put `~/.local/bin` on your PATH. Logs go under `${XDG_STATE_HOME:-$HOME/.local/s
 
 ## Optional integrations
 
-Copy the [shared rules](docs/shared-rules.md) into an existing `AGENTS.md` or `CLAUDE.md`. This makes the short rules available even in sessions without the plugin. Use `check` for drift detection and `status` to inspect copies.
+Copy the [shared rules](docs/shared-rules.md) into an existing `AGENTS.md` or `CLAUDE.md`. This makes the short rules available even in sessions without the skills. OpenCode reads project `AGENTS.md` and can also use a global `AGENTS.md` in its config directory. For a repository shared by multiple agents, keep a single managed block in the project file. Use `check` for drift detection and `status` to inspect copies. See [OpenCode instructions](https://opencode.ai/docs/instructions/).
 
 ```sh
 python3 scripts/agents_block.py sync /path/to/your/repo/AGENTS.md

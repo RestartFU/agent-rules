@@ -4,7 +4,7 @@ repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
 source_dir="$repo/integrations/t3/archive-guard"
 fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
-unset CODEX_HOME CLAUDE_CONFIG_DIR
+unset CODEX_HOME CLAUDE_CONFIG_DIR OPENCODE_CONFIG_DIR XDG_CONFIG_HOME
 export HOME="$fixture" T3CODE_THREAD_ID="fixture"
 bin="$HOME/.local/bin"
 guard="$HOME/.local/share/t3-archive-guard"
@@ -35,6 +35,53 @@ for target in .claude .codex; do
         test "$HOME/$target/skills/${skill##*/}/SKILL.md" -ef "$skill/SKILL.md"
     done
 done
+test ! -e "$HOME/.config/opencode"
+sh "$repo/install.sh" --opencode
+test "$HOME/.config/opencode/skills/session-recovery/SKILL.md" -ef "$repo/plugins/agent-rules/skills/session-recovery/SKILL.md"
+sh "$repo/install.sh" --opencode --uninstall
+test -z "$(ls -A "$HOME/.config/opencode/skills")"
+legacy="$HOME/.config/opencode/skills/agent-rules"
+ln -s "$repo/skills/agent-rules" "$legacy"
+sh "$repo/install.sh" --opencode
+sh "$repo/install.sh" --uninstall --opencode
+test "$(readlink "$legacy")" = "$repo/skills/agent-rules"
+
+export XDG_CONFIG_HOME="$fixture/xdg config"
+sh "$repo/install.sh" --opencode
+test -L "$XDG_CONFIG_HOME/opencode/skills/session-recovery"
+export OPENCODE_CONFIG_DIR="$fixture/opencode config"
+opencode_skills="$OPENCODE_CONFIG_DIR/skills"
+mkdir -p "$opencode_skills"
+printf 'keep\n' > "$opencode_skills/task-handoff"
+if sh "$repo/install.sh" --opencode 2>/dev/null; then exit 1; fi
+test ! -e "$opencode_skills/command-output"
+test "$(cat "$opencode_skills/task-handoff")" = keep
+rm "$opencode_skills/task-handoff"
+printf '%s\n' --- 'name: task-handoff' 'description: Personal handoff' --- 'keep' > "$opencode_skills/task-handoff.md"
+if sh "$repo/install.sh" --opencode 2>/dev/null; then exit 1; fi
+test ! -e "$opencode_skills/command-output"
+test ! -e "$opencode_skills/task-handoff"
+grep -qx keep "$opencode_skills/task-handoff.md"
+rm "$opencode_skills/task-handoff.md"
+for attempt in 1 2; do
+    sh "$repo/install.sh" --opencode
+done
+for skill in "$repo"/plugins/agent-rules/skills/*; do
+    test "$opencode_skills/${skill##*/}/SKILL.md" -ef "$skill/SKILL.md"
+done
+rm "$opencode_skills/task-handoff"
+ln -s "$fixture/foreign-checkout/task-handoff" "$opencode_skills/task-handoff"
+sh "$repo/install.sh" --uninstall --opencode
+sh "$repo/install.sh" --opencode --uninstall
+test "$(ls -A "$opencode_skills")" = task-handoff
+test "$(readlink "$opencode_skills/task-handoff")" = "$fixture/foreign-checkout/task-handoff"
+test -L "$HOME/.codex/skills/session-recovery"
+test -L "$HOME/.claude/skills/session-recovery"
+test -L "$XDG_CONFIG_HOME/opencode/skills/session-recovery"
+unset OPENCODE_CONFIG_DIR XDG_CONFIG_HOME
+grep -Fq 'opencode service restart' "$repo/README.md"
+grep -Fq 'opencode --server <url> --session <id>' "$repo/plugins/agent-rules/skills/session-recovery/SKILL.md"
+grep -Fq -- '--server' "$repo/plugins/agent-rules/skills/task-handoff/SKILL.md"
 export PATH="$bin:$PATH"
 for name in a b c d e f; do
     mkdir -p "$c/$name/memory"

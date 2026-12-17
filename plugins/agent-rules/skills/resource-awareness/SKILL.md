@@ -5,6 +5,7 @@ description: Reduce avoidable disk, memory, and CPU use during coding tasks. Use
 
 # Resource Awareness
 
+- In OpenCode, use session metadata to select one session ID before reading transcript contents.
 - Narrow source searches to the relevant checkout and file types. Use tracked-file searches when the answer is likely in Git. Narrow transcript reads to a specific project, session, or date.
 - Reuse a completed check when the relevant inputs and commit match. Record the command and result so another session can tell whether it still applies.
 - After a timeout, check the original process or runner job ID. Reattach if it is still doing useful work. Cancel work you started if a verified replacement makes it redundant.

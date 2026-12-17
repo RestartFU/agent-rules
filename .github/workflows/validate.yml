@@ -24,6 +24,15 @@ jobs:
       - run: sh tests/check.sh
       - run: python3 -m unittest discover -s tests -p 'test_block_sync.py'
       - run: python3 evals/replay.py --check
+      - name: Check OpenCode skill discovery
+        run: |
+          opencode_dir=$(mktemp -d)
+          trap 'rm -rf "$opencode_dir"' EXIT
+          curl --fail --silent --show-error --location \
+            https://github.com/anomalyco/opencode/releases/download/v2.6.3/opencode-linux-x64.tar.gz \
+            --output "$opencode_dir/opencode.tar.gz"
+          tar -xzf "$opencode_dir/opencode.tar.gz" -C "$opencode_dir"
+          python3 tests/check_opencode.py "$opencode_dir/opencode"
       - name: Verify the optional systemd watcher
         run: |
           units=$(mktemp -d)
