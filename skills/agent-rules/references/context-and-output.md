@@ -1,6 +1,6 @@
 # Control context growth
 
-These practices apply to Codex and Claude. Use the provider's own compaction setting. Start by trying a 120,000-token window on comparable work, then check usage per completed task and whether the agent has to rediscover decisions. On long sessions, record the current goal, exact files and commit, verified results, and next step before compacting or handing off.
+These practices apply to Codex and Claude. When tuning the provider's compaction threshold, compare usage per completed task and check how often the agent has to rediscover decisions after compaction. On long sessions, record the current goal, exact files and commit, verified results, and next step before compacting or handing off.
 
 ## Keep full logs on disk
 
