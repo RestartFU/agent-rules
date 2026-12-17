@@ -1,0 +1,29 @@
+{
+  "session_recovery": {
+    "files_opened_baseline": 3,
+    "files_opened_scoped": 1,
+    "reviewed_commit": "1234567"
+  },
+  "context_management": {
+    "fixture_bytes": 408,
+    "working_record_bytes": 108
+  },
+  "command_output": {
+    "full_log_lines": 201,
+    "reported_lines": 61,
+    "exit_status": 7
+  },
+  "resource_awareness": {
+    "job_requests": 5,
+    "jobs_after_deduplication": 2
+  },
+  "task_handoff": {
+    "required_fields": 5,
+    "present_fields": 5
+  },
+  "scheduled_checks": {
+    "status_polls": 5,
+    "unique_triage_requests": 1,
+    "preflight_errors": 1
+  }
+}

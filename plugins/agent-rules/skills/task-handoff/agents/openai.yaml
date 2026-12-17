@@ -1,0 +1,3 @@
+interface:
+  display_name: "Task Handoff"
+  short_description: "Give the next session enough evidence to resume"

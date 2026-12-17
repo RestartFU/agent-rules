@@ -1,0 +1,30 @@
+{
+  "session": "search-review",
+  "head": "1234567",
+  "sessions": {
+    "old-review": "Reviewed 7654321",
+    "implementation": "Changed filters",
+    "search-review": "Reviewed 1234567"
+  },
+  "context": {
+    "goal": "Return all rows for an empty search.",
+    "decision": "Treat whitespace-only queries as empty.",
+    "verification": "Search empty-query test passed."
+  },
+  "verbose_records": 200,
+  "handoff": {
+    "goal": "Return all rows for an empty search.",
+    "worktree": "fixture/search",
+    "commit": "1234567",
+    "verified": "Search empty-query test passed.",
+    "next": "Run the search integration suite."
+  },
+  "job_ids": ["search-test", "search-test", "search-test", "lint", "lint"],
+  "status_samples": [
+    ["job-1", "running"],
+    ["job-1", "success"],
+    ["job-2", "failure"],
+    ["job-2", "failure"],
+    ["job-3", "unknown"]
+  ]
+}

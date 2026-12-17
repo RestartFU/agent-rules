@@ -1,0 +1,3 @@
+interface:
+  display_name: "Session Recovery"
+  short_description: "Resume interrupted work from a known session or checkout"

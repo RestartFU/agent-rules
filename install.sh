@@ -1,21 +1,47 @@
 #!/bin/sh
 set -eu
 
-skill=$(CDPATH= cd -- "$(dirname -- "$0")/skills/agent-rules" && pwd -P)
-set -- "${CODEX_HOME:-$HOME/.codex}/skills/agent-rules" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/agent-rules"
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+case "${1-}" in
+    "") action=install ;;
+    --uninstall) action=uninstall ;;
+    *) printf 'Usage: %s [--uninstall]\n' "$0" >&2; exit 2 ;;
+esac
+test "$#" -le 1 || exit 2
 
-for destination do
-    if [ -e "$destination" ] || [ -L "$destination" ]; then
-        if [ ! -L "$destination" ] || [ ! "$destination" -ef "$skill" ]; then
-            echo "Existing skill at $destination. Left it unchanged." >&2
-            exit 1
+install_into() {
+    operation=$1
+    directory=$2
+    for source in "$root"/plugins/agent-rules/skills/* "$root/skills/agent-rules"; do
+        destination="$directory/${source##*/}"
+        if [ "$operation" = check ]; then
+            if [ "$source" = "$root/skills/agent-rules" ]; then
+                continue
+            fi
+            if [ -e "$destination" ] || [ -L "$destination" ]; then
+                if [ ! -L "$destination" ] || [ "$(readlink "$destination")" != "$source" ]; then
+                    printf 'Existing skill at %s. Left it unchanged.\n' "$destination" >&2
+                    exit 1
+                fi
+            fi
+        elif [ "$operation" = uninstall ]; then
+            if [ -L "$destination" ] && [ "$(readlink "$destination")" = "$source" ]; then
+                rm -- "$destination"
+                printf 'Removed %s\n' "$destination"
+            fi
+        elif [ "$source" != "$root/skills/agent-rules" ] && [ ! -L "$destination" ]; then
+            ln -s "$source" "$destination"
+            printf 'Skill linked at %s\n' "$destination"
         fi
-    fi
-done
-for destination do
-    mkdir -p "$(dirname "$destination")"
-    if [ ! -L "$destination" ]; then
-        ln -sT "$skill" "$destination"
-    fi
-    printf 'Skill linked at %s\n' "$destination"
-done
+    done
+}
+
+codex_skills="${CODEX_HOME:-$HOME/.codex}/skills"
+claude_skills="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills"
+if [ "$action" = install ]; then
+    install_into check "$codex_skills"
+    install_into check "$claude_skills"
+    mkdir -p "$codex_skills" "$claude_skills"
+fi
+install_into "$action" "$codex_skills"
+install_into "$action" "$claude_skills"

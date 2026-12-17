@@ -1,0 +1,3 @@
+interface:
+  display_name: "Command Output"
+  short_description: "Capture noisy command output and preserve exit status"

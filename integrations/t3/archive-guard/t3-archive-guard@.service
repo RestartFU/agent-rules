@@ -1,0 +1,6 @@
+[Unit]
+Description=Refresh the T3 transcript search guard in %f
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -IS "%h/.local/share/t3-archive-guard/install-rg.py" "%f"
