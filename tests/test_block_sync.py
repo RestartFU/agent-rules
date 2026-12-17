@@ -17,6 +17,14 @@ END = b"<!-- agent-rules:end -->"
 BEFORE = b"# Local rules\r\n\r\n" + START + b"\r\nOld\r\n" + END + b"\r\n\r\nLocal tail\r\n"
 
 
+class SyncWorkflowTest(unittest.TestCase):
+    def test_pending_refreshes_share_a_queue(self):
+        for name in ("sync-agent-rules.yml", "sync-agent-workflows.yml"):
+            with self.subTest(workflow=name):
+                workflow = (ROOT / ".github/workflows" / name).read_text()
+                self.assertIn("concurrency:\n  group: repository-rules-sync\n  queue: max\n", workflow)
+
+
 class BlockSyncTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()

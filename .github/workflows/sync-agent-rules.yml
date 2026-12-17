@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: repository-rules-sync
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   sync:
