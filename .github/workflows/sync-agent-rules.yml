@@ -1,4 +1,4 @@
-name: Sync repository rules
+name: Sync Agent Rules block
 
 on:
   schedule:
@@ -22,12 +22,5 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/agents-block-sync
-        with:
-          check: python3 -I scripts/validate.py
-
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
-      - uses: HashimTheArab/agent-workflows/.github/actions/agents-block-sync@773099e059c4913d4b69cd0bf37ae4f130c013b5
         with:
           check: python3 -I scripts/validate.py
